@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Бесплатная диагностика Яндекс Директа от ARTGesheft. Проверим рекламные кампании, сайт и аналитику, чтобы понять, где теряются заявки и бюджет.">
+  <meta property="og:title" content="ARTGesheft — бесплатная диагностика Яндекс Директа">
+  <meta property="og:description" content="Разберём рекламный аккаунт и покажем, что исправить в первую очередь.">
+  <title>ARTGesheft — бесплатная диагностика Яндекс Директа</title>
+  <link rel="preload" href="./manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./quiz.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="header" id="top">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top" aria-label="ARTGesheft, в начало"><span class="brand-mark" aria-hidden="true"></span>ARTGesheft</a>
+      <nav class="site-nav" aria-label="Разделы сайта">
+        <a href="#diagnostics">Диагностика</a>
+        <a href="#services">Услуги</a>
+        <a href="#cases">Кейсы</a>
+      </nav>
+      <a class="header-contact" href="https://t.me/Guru_Avito"><span class="telegram-mark" aria-hidden="true"></span> Telegram</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-visual" aria-hidden="true"><img src="./optics.jpg" alt="" width="1448" height="1086" fetchpriority="high"></div>
+        <div class="hero-content">
+          <p class="eyebrow hero-label"><span aria-hidden="true"></span> Бесплатная диагностика Яндекс Директа</p>
+          <h1 id="hero-title">Где Директ<br>теряет заявки<span class="accent">?</span></h1>
+          <p class="hero-description">Разберём рекламный аккаунт, сайт и аналитику. Покажем, где уходит бюджет и что стоит исправить в первую очередь.</p>
+          <a class="button button-primary hero-cta" href="#quiz">Записаться на диагностику</a>
+          <p class="hero-note">3 вопроса. На старте доступ к кабинету не нужен.</p>
+        </div>
+      </div>
+      <div class="shell hero-scope">
+        <span class="scope-label">Что проверим</span>
+        <span>Рекламные кампании</span>
+        <span>Сайт и воронку</span>
+        <span>Метрику и цели</span>
+      </div>
+    </section>
+
+    <section class="diagnostics" id="diagnostics" aria-labelledby="diagnostics-title">
+      <div class="shell diagnostics-grid">
+        <div class="diagnostics-content">
+          <p class="eyebrow section-label">Диагностика</p>
+          <h2 id="diagnostics-title">Почему клики<br class="desktop-break"> не становятся<br class="desktop-break"> заявками</h2>
+          <div class="check-list">
+            <div class="check-item"><span class="check-mark" aria-hidden="true"></span><div><h3>Кампании и бюджет</h3><p>Проверим поисковые запросы, площадки, объявления и настройки кампаний.</p></div></div>
+            <div class="check-item"><span class="check-mark" aria-hidden="true"></span><div><h3>Путь до заявки</h3><p>Посмотрим, совпадает ли предложение на сайте с рекламой и удобно ли оставить заявку.</p></div></div>
+            <div class="check-item"><span class="check-mark" aria-hidden="true"></span><div><h3>Цели и отчёты</h3><p>Проверим, какие обращения видит Метрика и где данных не хватает для решений.</p></div></div>
+          </div>
+          <p class="diagnostic-result">После разбора у вас будет список правок по приоритету.</p>
+        </div>
+
+        <div class="quiz" id="quiz" role="region" tabindex="-1" aria-label="Заявка на бесплатную диагностику">
+          <div class="quiz-top"><span>Заявка на диагностику</span><span class="quiz-counter" id="quiz-counter" aria-live="polite">01 / 03</span></div>
+          <div class="quiz-progress" aria-hidden="true"><span class="current"></span><span></span><span></span></div>
+          <noscript><p>Оставьте заявку в личном чате с Никитой.</p><a class="button button-primary" href="https://t.me/Guru_Avito">Написать Никите</a></noscript>
+          <form id="diagnostic-form" hidden>
+            <fieldset data-step="0">
+              <legend tabindex="-1">Что сейчас<br>с Яндекс Директом?</legend>
+              <div class="options">
+                <label class="option"><input type="radio" name="stage" value="Директ уже запущен" required><span>Директ уже запущен</span></label>
+                <label class="option"><input type="radio" name="stage" value="Реклама на паузе" required><span>Реклама на паузе</span></label>
+                <label class="option"><input type="radio" name="stage" value="Планирую запуск" required><span>Планирую запуск</span></label>
+              </div>
+            </fieldset>
+            <fieldset data-step="1" hidden disabled>
+              <legend tabindex="-1">Что хотите<br>разобрать в первую очередь?</legend>
+              <div class="options">
+                <label class="option"><input type="radio" name="goal" value="Мало заявок" required><span>Мало заявок</span></label>
+                <label class="option"><input type="radio" name="goal" value="Обращения дорогие" required><span>Обращения дорогие</span></label>
+                <label class="option"><input type="radio" name="goal" value="Не понимаю, что приносит продажи" required><span>Не понимаю, что приносит продажи</span></label>
+                <label class="option"><input type="radio" name="goal" value="Хочу понять, с чего начать" required><span>Хочу понять, с чего начать</span></label>
+              </div>
+            </fieldset>
+            <fieldset data-step="2" hidden disabled>
+              <legend tabindex="-1">Чем занимается<br>ваш бизнес?</legend>
+              <p class="step-note">Можно пропустить и рассказать Никите в чате.</p>
+              <label class="field">Ниша или продукт<input type="text" name="business" maxlength="120" placeholder="Например, ремонт окон" autocomplete="off"></label>
+              <label class="field">Сайт или страница бизнеса<input type="text" inputmode="url" name="site" maxlength="180" placeholder="example.ru" autocomplete="url" autocapitalize="none" spellcheck="false"></label>
+            </fieldset>
+            <div class="quiz-actions">
+              <button class="back-button" type="button" id="quiz-back" hidden>Назад</button>
+              <button class="button button-primary" type="submit" id="quiz-next">Далее</button>
+            </div>
+          </form>
+          <div class="quiz-result" id="quiz-result" hidden>
+            <h3 tabindex="-1">Заявка готова</h3>
+            <p>Откройте чат с Никитой и отправьте подготовленное сообщение. Никита уточнит задачу и согласует время разбора.</p>
+            <a class="button button-primary" id="quiz-telegram" href="https://t.me/Guru_Avito"><span class="telegram-mark" aria-hidden="true"></span> Открыть чат в Telegram</a>
+            <details class="draft-fallback">
+              <summary>Скопировать заявку вручную</summary>
+              <label class="sr-only" for="quiz-draft">Текст заявки</label>
+              <textarea id="quiz-draft" readonly rows="5"></textarea>
+              <a class="text-link" href="https://t.me/Guru_Avito">Чат с Никитой</a>
+            </details>
+            <button type="button" class="back-button result-back" id="quiz-edit">Изменить ответы</button>
+          </div>
+          <p class="quiz-note" id="quiz-note">Ответы попадут к Никите после отправки сообщения в Telegram.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="services" aria-labelledby="services-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow section-label">Услуги</p><h2 id="services-title">Чем помогаем<br>бизнесу</h2></div>
+          <p>Приводим клиентов, выстраиваем работу с заявками и разрабатываем инструменты для команды.</p>
+        </div>
+        <div class="service-list">
+          <details class="service" open>
+            <summary><span>Маркетинг и реклама</span><span class="service-toggle" aria-hidden="true"></span></summary>
+            <div class="service-body"><p>Настраиваем продвижение и связываем рекламные расходы с обращениями и продажами.</p><ul><li>Комплексный маркетинг</li><li>Контекстная реклама, включая Яндекс Директ</li><li>Таргетированная реклама</li><li>Ведение Авито под ключ</li><li>Сквозная аналитика</li><li>Воронки продаж</li></ul></div>
+          </details>
+          <details class="service">
+            <summary><span>Бизнес-процессы и CRM</span><span class="service-toggle" aria-hidden="true"></span></summary>
+            <div class="service-body"><p>Разбираем, где команда теряет время и заявки, и автоматизируем повторяющуюся работу.</p><ul><li>Аудит бизнеса и его процессов</li><li>Настройка и интеграция CRM, в том числе с 1С</li><li>Разработка CRM под задачи бизнеса</li><li>Внедрение ИИ-агентов в бизнес-процессы</li></ul></div>
+          </details>
+          <details class="service">
+            <summary><span>Сайты, приложения и боты</span><span class="service-toggle" aria-hidden="true"></span></summary>
+            <div class="service-body"><p>Создаём продукты для клиентов и внутренние инструменты для сотрудников.</p><ul><li>Разработка сайтов</li><li>Разработка мобильных приложений</li><li>Боты для Telegram и MAX</li></ul></div>
+          </details>
+          <details class="service">
+            <summary><span>Соцсети и контент</span><span class="service-toggle" aria-hidden="true"></span></summary>
+            <div class="service-body"><p>Развиваем каналы, где аудитория знакомится с бизнесом и возвращается за покупкой.</p><ul><li>Продвижение каналов в Telegram и MAX</li><li>Контент-планы для соцсетей</li></ul></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cases" id="cases" aria-labelledby="cases-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow section-label">Кейсы</p><h2 id="cases-title">Результаты<br>на Авито</h2></div>
+          <a class="button button-outline" href="https://t.me/nikita_tochkarosta"><span class="telegram-mark" aria-hidden="true"></span> Все кейсы в Telegram</a>
+        </div>
+        <div class="case-grid">
+          <article class="case">
+            <h3>Продажа окон</h3><p class="case-metric">508</p><p class="case-unit">контактов за месяц</p>
+            <p class="case-detail">67,8 ₽ за контакт</p>
+            <a class="text-link" href="https://t.me/nikita_tochkarosta/116" aria-label="Смотреть кейс о продаже окон в Telegram">Смотреть кейс</a>
+          </article>
+          <article class="case">
+            <h3>Техника Dyson</h3><p class="case-metric">164</p><p class="case-unit">контакта с 12 объявлений</p>
+            <p class="case-detail">113,8 ₽ за контакт</p>
+            <a class="text-link" href="https://t.me/nikita_tochkarosta/112" aria-label="Смотреть кейс о продаже техники Dyson в Telegram">Смотреть кейс</a>
+          </article>
+          <article class="case">
+            <h3>Детейлинг в Казани</h3><p class="case-metric">226</p><p class="case-unit">контактов за месяц</p>
+            <p class="case-detail">Стоимость контакта снизилась с 224 до 112 ₽</p>
+            <a class="text-link" href="https://t.me/nikita_tochkarosta/102" aria-label="Смотреть кейс о детейлинге в Казани в Telegram">Смотреть кейс</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-label="Запись на диагностику">
+      <div class="shell closing-inner"><h2>Разберём вашу<br>рекламу?</h2><a class="button button-dark" href="#quiz">Записаться на диагностику</a></div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="#top" aria-label="ARTGesheft, в начало"><span class="brand-mark" aria-hidden="true"></span>ARTGesheft</a>
+      <a href="https://t.me/Guru_Avito">Написать Никите</a>
+      <a href="https://t.me/nikita_tochkarosta">Канал с кейсами</a>
+    </div>
+  </footer>
+</body>
+</html>
