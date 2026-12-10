@@ -1,4 +1,5 @@
 import { composeLead, telegramDraft } from './lead.mjs';
+import { reportGoal } from './metrika.mjs';
 
 const form = document.getElementById('diagnostic-form');
 const steps = [...form.querySelectorAll('fieldset')];
@@ -13,6 +14,7 @@ const note = document.getElementById('quiz-note');
 const answers = new Map();
 const lastStep = steps.length - 1;
 let stepIndex = 0;
+let quizReported = false;
 
 function showStep(index, moveFocus = true) {
   stepIndex = index;
@@ -39,6 +41,10 @@ function showDraft() {
   result.hidden = false;
   counter.textContent = 'Готово';
   result.querySelector('h3').focus();
+  if (!quizReported) {
+    reportGoal('quiz_complete');
+    quizReported = true;
+  }
 }
 
 form.addEventListener('submit', (event) => {
