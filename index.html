@@ -9,15 +9,15 @@
   <meta property="og:description" content="Разберём рекламный аккаунт и покажем, что исправить в первую очередь.">
   <title>Точка роста — бесплатная диагностика Яндекс Директа</title>
   <link rel="preload" href="./manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=optics-loop">
+  <link rel="stylesheet" href="./styles.css?v=optics-footer">
   <script type="module" src="./metrika.mjs"></script>
   <script type="module" src="./quiz.mjs"></script>
   <script type="module">
     const heroArt = document.querySelector('.hero-art');
     const motion = matchMedia(heroArt.querySelector('[data-motion]').media);
     if (motion.matches && !navigator.connection?.saveData) {
-      const control = document.querySelector('.hero-motion-toggle');
-      import('./optics.mjs?v=loop').then(({ playOptics }) => playOptics(heroArt, motion, control)).catch(() => {
+      const control = document.querySelector('.footer-motion-toggle');
+      import('./optics.mjs?v=footer').then(({ playOptics }) => playOptics(heroArt, motion, control)).catch(() => {
         // The picture is already visible if the animation cannot load.
       });
     }
@@ -55,7 +55,6 @@
           <p class="hero-description">Разберём рекламный аккаунт, сайт и аналитику. Покажем, где уходит бюджет и что стоит исправить в первую очередь.</p>
           <a class="button button-primary hero-cta" href="#quiz">Записаться на диагностику</a>
         </div>
-        <button class="hero-motion-toggle" type="button" aria-label="Приостановить анимацию" title="Приостановить анимацию" hidden></button>
       </div>
       <div class="shell hero-scope">
         <span class="scope-label">Что проверим</span>
@@ -190,6 +189,7 @@
       <a class="wordmark" href="#top" aria-label="Точка роста, в начало"><span class="brand-mark" aria-hidden="true"></span>Точка роста</a>
       <a href="https://t.me/Guru_Avito" data-metrika-telegram="footer" target="_blank" rel="noopener noreferrer">Написать Никите</a>
       <a href="https://t.me/nikita_tochkarosta">Канал с кейсами</a>
+      <button class="footer-motion-toggle" type="button" hidden>Приостановить анимацию</button>
     </div>
   </footer>
 </body>

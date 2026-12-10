@@ -63,10 +63,6 @@ legend:focus, .quiz-result h3:focus { outline: none; }
 .hero-art picture, .hero-art img, .hero-art canvas { display: block; width: 100%; height: 100%; }
 .hero-art img { object-fit: cover; object-position: center; }
 .hero-art canvas { position: absolute; inset: 0; }
-.hero-motion-toggle { position: absolute; z-index: 1; bottom: 1.2rem; right: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #827a71; background: #101010; color: var(--white); }
-.hero-motion-toggle::before { content: ''; width: .68rem; height: .75rem; border-inline: .17rem solid currentColor; }
-.hero-motion-toggle[data-paused='true']::before { border: 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.hero-motion-toggle:hover { background: #292623; }
 .hero-content { position: relative; z-index: 1; max-width: 53rem; padding-block: 4.25rem; }
 .eyebrow { font: 500 .81rem/1.5 var(--mono); letter-spacing: .075em; text-transform: uppercase; }
 .hero-label { display: flex; align-items: center; gap: .7rem; color: var(--orange); margin-bottom: 1.55rem; }
@@ -164,6 +160,8 @@ legend:focus, .quiz-result h3:focus { outline: none; }
 .footer-inner { display: flex; align-items: center; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); min-height: 6rem; padding-block: 1.25rem; color: var(--muted); }
 .footer .wordmark { color: var(--white); margin-right: auto; }
 .footer a:not(.wordmark) { font-size: .9rem; }
+.footer-motion-toggle { padding: .5rem 0; border: 0; background: transparent; color: inherit; font-size: .9rem; }
+.footer-motion-toggle:hover { color: var(--white); text-decoration: underline; text-underline-offset: .2em; }
 
 @media (max-width: 68rem) {
   .desktop-break { display: none; }

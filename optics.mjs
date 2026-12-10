@@ -215,10 +215,7 @@ export async function playOptics(stage, motion, control) {
 
   function togglePlayback() {
     paused = !paused;
-    const label = paused ? 'Продолжить анимацию' : 'Приостановить анимацию';
-    control.dataset.paused = String(paused);
-    control.setAttribute('aria-label', label);
-    control.title = label;
+    control.textContent = paused ? 'Продолжить анимацию' : 'Приостановить анимацию';
     updatePlayback();
   }
 
