@@ -108,12 +108,14 @@ legend:focus, .quiz-result h3:focus { outline: none; }
 .options { display: grid; gap: .44rem; }
 .option { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding: .48rem .7rem; background: #222220; border: 1px solid #41403c; font-size: .9rem; cursor: pointer; }
 .option:hover { border-color: #928477; }
-.option:has(input:checked) { border-color: var(--red); background: #352125; }
+.option:has(input:checked) { border-color: var(--red); background: #44242a; box-shadow: inset 2px 0 var(--red); }
 .option input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--red); }
 .quiz-actions { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
 .quiz-actions .button { min-width: 8.5rem; }
+.quiz-actions .button:active { filter: brightness(.88); box-shadow: inset 0 2px 6px rgb(0 0 0 / 28%); }
 .back-button { min-height: 2.75rem; background: none; border: 0; color: var(--muted); padding: .4rem .65rem; text-decoration: underline; text-underline-offset: .2em; font-size: .9rem; }
 .back-button:hover { color: var(--white); }
+.back-button:active { color: var(--red); }
 .quiz-note, .step-note { color: var(--muted); font-size: .875rem; }
 .quiz-note { margin-top: .85rem; }
 .step-note { margin-bottom: .85rem; }
@@ -171,7 +173,7 @@ legend:focus, .quiz-result h3:focus { outline: none; }
 
 @media (max-width: 68rem) {
   .desktop-break { display: none; }
-  .hero-visual { left: 34%; }
+  .hero-visual { left: 42%; }
   .diagnostics-grid { gap: clamp(1.75rem, 5.3vw, 4.3rem); }
 }
 @media (max-width: 49rem) {
@@ -193,7 +195,9 @@ legend:focus, .quiz-result h3:focus { outline: none; }
   .hero-scope > span { padding-left: .75rem; font-size: .84rem; }
   .hero-scope > span:nth-child(3) { border-left: 0; padding-left: 0; }
   .hero-scope .scope-label { font-size: .67rem; }
+  .diagnostics { padding-bottom: 2.75rem; }
   .diagnostics-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+  .services .section-heading { padding-top: 2.25rem; }
   .section-heading, .cases .section-heading, .service-body { grid-template-columns: 1fr; gap: .85rem; }
   .case-grid { grid-template-columns: 1fr; }
   .case { padding: 1.35rem; }

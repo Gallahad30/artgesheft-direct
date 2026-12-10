@@ -269,7 +269,11 @@ export async function playOptics(stage, motion, control) {
   const plate = stage.querySelector('img');
   const person = new Image();
   person.src = stage.dataset.portraitSrc;
-  await Promise.all([plate.decode(), person.decode()]);
+  const portraitReady = person.decode().catch(() => {
+    person.src = stage.dataset.portraitFallback;
+    return person.decode();
+  });
+  await Promise.all([plate.decode(), portraitReady]);
   if (!motion.matches) return;
 
   const canvas = stage.querySelector('canvas');

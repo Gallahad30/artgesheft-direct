@@ -15,8 +15,22 @@ const telegram = document.getElementById('quiz-telegram');
 const note = document.getElementById('quiz-note');
 const answers = new Map();
 const lastStep = steps.length - 1;
+const progressKey = 'tochka-rosta:diagnostic-quiz:v1';
 let stepIndex = 0;
 let quizReported = false;
+
+function saveProgress() {
+  try {
+    sessionStorage.setItem(progressKey, JSON.stringify({
+      step: stepIndex,
+      completed: !result.hidden,
+      answers: Object.fromEntries(answers),
+      quizReported,
+    }));
+  } catch {
+    // The quiz still works when browser storage is unavailable.
+  }
+}
 
 function showStep(index, moveFocus = true) {
   stepIndex = index;
@@ -31,10 +45,13 @@ function showStep(index, moveFocus = true) {
   counter.textContent = `0${index + 1} / 0${steps.length}`;
   back.hidden = index === 0;
   next.textContent = index === lastStep ? 'Подготовить заявку' : 'Далее';
-  if (moveFocus) steps[index].querySelector('legend').focus();
+  if (moveFocus) {
+    steps[index].querySelector('legend').focus();
+    saveProgress();
+  }
 }
 
-function showDraft() {
+function showDraft(moveFocus = true) {
   const message = composeLead(Object.fromEntries(answers));
   draft.value = message;
   draftFallback.open = false;
@@ -44,11 +61,46 @@ function showDraft() {
   note.hidden = true;
   result.hidden = false;
   counter.textContent = 'Готово';
+  if (!moveFocus) return;
   result.querySelector('h3').focus();
   if (!quizReported) {
     reportGoal('quiz_complete');
     quizReported = true;
   }
+  saveProgress();
+}
+
+function restoreProgress() {
+  let saved;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(progressKey));
+  } catch {
+    // Start from the first question when a draft cannot be read.
+  }
+  if (!saved) {
+    showStep(0, false);
+    return;
+  }
+
+  for (const input of form.querySelectorAll('input[name]')) {
+    const value = saved.answers?.[input.name];
+    if (typeof value !== 'string') continue;
+    if (input.type === 'radio') {
+      input.checked = input.value === value;
+      if (!input.checked) continue;
+    } else {
+      input.value = value;
+    }
+    answers.set(input.name, input.value);
+  }
+
+  const firstUnanswered = steps.findIndex(step =>
+    [...step.querySelectorAll('input[required]')].some(input => !answers.has(input.name)));
+  const savedStep = Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= lastStep ? saved.step : 0;
+  const restoredStep = firstUnanswered === -1 ? savedStep : Math.min(savedStep, firstUnanswered);
+  quizReported = saved.quizReported === true;
+  showStep(restoredStep, false);
+  if (saved.completed === true && restoredStep === lastStep) showDraft(false);
 }
 
 async function copyDraft() {
@@ -64,6 +116,12 @@ async function copyDraft() {
   }
 }
 
+form.addEventListener('input', ({ target }) => {
+  if (!target.name) return;
+  answers.set(target.name, target.value);
+  saveProgress();
+});
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   for (const [name, value] of new FormData(form)) answers.set(name, value);
@@ -75,4 +133,4 @@ back.addEventListener('click', () => showStep(stepIndex - 1));
 document.getElementById('quiz-edit').addEventListener('click', () => showStep(lastStep));
 document.getElementById('quiz-copy').addEventListener('click', copyDraft);
 draft.addEventListener('focus', () => draft.select());
-showStep(0, false);
+restoreProgress();
