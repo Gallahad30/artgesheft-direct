@@ -12,6 +12,15 @@
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./metrika.mjs"></script>
   <script type="module" src="./quiz.mjs"></script>
+  <script type="module">
+    const heroArt = document.querySelector('.hero-art');
+    const motion = matchMedia(heroArt.querySelector('[data-motion]').media);
+    if (motion.matches && !navigator.connection?.saveData) {
+      import('./optics.mjs').then(({ playOptics }) => playOptics(heroArt, motion)).catch(() => {
+        // The picture is already visible if the animation cannot load.
+      });
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -29,13 +38,21 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="shell hero-grid">
-        <div class="hero-visual" aria-hidden="true"><img src="./optics.jpg" alt="" width="1448" height="1086" fetchpriority="high"></div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-art">
+            <picture>
+              <source data-motion media="(min-width: 50rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" srcset="./optics-plate.jpg">
+              <source media="(max-width: 49rem)" srcset="./optics-mobile.jpg">
+              <img src="./optics.jpg" alt="" width="1448" height="1086" fetchpriority="high">
+            </picture>
+            <canvas hidden></canvas>
+          </div>
+        </div>
         <div class="hero-content">
           <p class="eyebrow hero-label"><span aria-hidden="true"></span> Бесплатная диагностика Яндекс Директа</p>
           <h1 id="hero-title">Где Директ<br>теряет заявки<span class="accent">?</span></h1>
           <p class="hero-description">Разберём рекламный аккаунт, сайт и аналитику. Покажем, где уходит бюджет и что стоит исправить в первую очередь.</p>
           <a class="button button-primary hero-cta" href="#quiz">Записаться на диагностику</a>
-          <p class="hero-note">3 вопроса. На старте доступ к кабинету не нужен.</p>
         </div>
       </div>
       <div class="shell hero-scope">

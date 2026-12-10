@@ -59,7 +59,10 @@ legend:focus, .quiz-result h3:focus { outline: none; }
 .hero { overflow: clip; }
 .hero-grid { position: relative; min-height: clamp(34rem, 48vw, 46rem); display: grid; align-items: center; }
 .hero-visual { position: absolute; inset: -1px calc(-1 * var(--gutter)) 0 30%; display: grid; place-items: center end; overflow: hidden; pointer-events: none; }
-.hero-visual img { width: min(100%, 67rem); height: 100%; object-fit: cover; object-position: center; mask-image: linear-gradient(90deg, transparent, #000 32%), linear-gradient(180deg, transparent, #000 12%, #000 87%, transparent); mask-composite: intersect; }
+.hero-art { position: relative; width: min(100%, 67rem); height: 100%; mask-image: linear-gradient(90deg, transparent, #000 32%), linear-gradient(180deg, transparent, #000 12%, #000 87%, transparent); mask-composite: intersect; }
+.hero-art picture, .hero-art img, .hero-art canvas { display: block; width: 100%; height: 100%; }
+.hero-art img { object-fit: cover; object-position: center; }
+.hero-art canvas { position: absolute; inset: 0; }
 .hero-content { position: relative; z-index: 1; max-width: 53rem; padding-block: 4.25rem; }
 .eyebrow { font: 500 .81rem/1.5 var(--mono); letter-spacing: .075em; text-transform: uppercase; }
 .hero-label { display: flex; align-items: center; gap: .7rem; color: var(--orange); margin-bottom: 1.55rem; }
@@ -71,7 +74,6 @@ legend:focus, .quiz-result h3:focus { outline: none; }
 .button-primary { background: var(--orange); color: #13100e; }
 .button-primary:hover { background: #ff8c60; }
 .hero-cta { min-height: 3.72rem; margin-top: 1.85rem; padding-inline: 1.35rem; }
-.hero-note { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
 .hero-scope { min-height: 4.38rem; display: grid; align-items: center; grid-template-columns: .9fr 1.15fr 1fr 1fr; border-top: 1px solid var(--dark-line); color: #e1ddd6; font-size: .9375rem; }
 .hero-scope > span { padding: .26rem .8rem .26rem clamp(.8rem, 2.5vw, 2rem); border-left: 1px solid var(--dark-line); }
 .hero-scope .scope-label { padding-left: 0; border: 0; font: 500 .75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .065em; color: var(--muted); }
@@ -171,7 +173,8 @@ legend:focus, .quiz-result h3:focus { outline: none; }
   .header-contact, .header .wordmark { margin-block: .59rem; }
   .hero-grid { min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
   .hero-visual { inset: auto calc(-1 * var(--gutter)) 0 14%; height: clamp(13.2rem, 45vw, 22rem); }
-  .hero-visual img { width: 100%; object-position: center 51%; mask-image: linear-gradient(90deg, transparent 2%, #000 39%), linear-gradient(180deg, transparent, #000 16%, #000 87%, transparent); }
+  .hero-art { mask-image: linear-gradient(90deg, transparent 2%, #000 39%), linear-gradient(180deg, transparent, #000 16%, #000 87%, transparent); }
+  .hero-art img { object-position: center 51%; }
   .hero-content { padding-block: clamp(2.9rem, 9vw, 4rem) 0; }
   .hero h1 { font-size: clamp(3.05rem, 10.1vw, 5.2rem); }
   .hero-label { font-size: .72rem; margin-bottom: .95rem; }
