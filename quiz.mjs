@@ -9,6 +9,8 @@ const next = document.getElementById('quiz-next');
 const back = document.getElementById('quiz-back');
 const result = document.getElementById('quiz-result');
 const draft = document.getElementById('quiz-draft');
+const draftFallback = draft.closest('details');
+const copyStatus = document.getElementById('quiz-copy-status');
 const telegram = document.getElementById('quiz-telegram');
 const note = document.getElementById('quiz-note');
 const answers = new Map();
@@ -35,6 +37,8 @@ function showStep(index, moveFocus = true) {
 function showDraft() {
   const message = composeLead(Object.fromEntries(answers));
   draft.value = message;
+  draftFallback.open = false;
+  copyStatus.textContent = '';
   telegram.href = telegramDraft(message);
   form.hidden = true;
   note.hidden = true;
@@ -47,6 +51,19 @@ function showDraft() {
   }
 }
 
+async function copyDraft() {
+  const message = draft.value;
+  try {
+    await navigator.clipboard.writeText(message);
+    if (!result.hidden && draft.value === message) copyStatus.textContent = 'Заявка скопирована.';
+  } catch {
+    if (result.hidden || draft.value !== message) return;
+    copyStatus.textContent = 'Скопируйте выделенный текст вручную.';
+    draftFallback.open = true;
+    draft.focus();
+  }
+}
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   for (const [name, value] of new FormData(form)) answers.set(name, value);
@@ -56,5 +73,6 @@ form.addEventListener('submit', (event) => {
 
 back.addEventListener('click', () => showStep(stepIndex - 1));
 document.getElementById('quiz-edit').addEventListener('click', () => showStep(lastStep));
+document.getElementById('quiz-copy').addEventListener('click', copyDraft);
 draft.addEventListener('focus', () => draft.select());
 showStep(0, false);
