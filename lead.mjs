@@ -14,6 +14,8 @@ export function composeLead({ stage, goal, business = '', site = '' }) {
 
 export function telegramDraft(message) {
   const link = new URL(contactUrl);
-  link.searchParams.set('text', message);
+  // Telegram clients can preserve literal plus signs when decoding deep links.
+  const query = new URLSearchParams({ text: message });
+  link.search = query.toString().replace(/\+/g, '%20');
   return link;
 }

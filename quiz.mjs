@@ -1,4 +1,4 @@
-import { composeLead, telegramDraft } from './lead.mjs';
+import { composeLead, telegramDraft } from './lead.mjs?v=draft-spaces';
 import { reportGoal } from './metrika.mjs';
 
 const form = document.getElementById('diagnostic-form');
