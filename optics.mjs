@@ -2,6 +2,11 @@ const duration = 4.65;
 const hold = 2;
 const returnStart = duration + hold;
 const cycle = returnStart + 0.95;
+const irisCenter = { x: 849, y: 515 };
+const fingertip = { x: 1087, y: 342 };
+const portrait = { x: 630, y: 245, width: 580 };
+const launchTime = 3.04;
+const buttonImpact = 3.76;
 
 const vertexSource = `
 attribute vec2 aCorner;
@@ -14,15 +19,17 @@ void main() {
 const fragmentSource = `
 precision highp float;
 uniform sampler2D uPlate;
+uniform sampler2D uPortrait;
 uniform vec2 uPlateSize;
 uniform vec2 uFrameSize;
+uniform vec4 uPortraitBox;
 uniform float uTime;
 uniform float uReturn;
 
-const vec2 irisCenter = vec2(849.0, 515.0);
+const vec2 irisCenter = vec2(${irisCenter.x}.0, ${irisCenter.y}.0);
 const vec2 irisRadii = vec2(331.0, 342.0);
-const vec2 beamEntry = vec2(836.0, 523.0);
-const vec2 focalPoint = vec2(884.0, 485.0);
+const vec2 fingertip = vec2(${fingertip.x}.0, ${fingertip.y}.0);
+const float launchTime = ${launchTime};
 
 float bell(float x) {
   return exp(-x * x);
@@ -50,26 +57,6 @@ vec2 irisSample(vec2 point, float opening) {
   return irisCenter + sampled * irisRadii;
 }
 
-// Render a finite pulse, with a bright tip and energy rolling off toward its tail.
-vec3 pulse(vec2 point, vec2 start, vec2 end, float progress, float width, float intensity) {
-  vec2 axis = end - start;
-  float travel = length(axis);
-  vec2 direction = axis / travel;
-  vec2 delta = point - start;
-  float along = dot(delta, direction) / travel;
-  float across = abs(dot(delta, vec2(-direction.y, direction.x)));
-  float behind = progress - along;
-  float tail = smoothstep(-0.02, 0.012, behind) * (1.0 - smoothstep(0.075, 0.50, behind));
-  float tip = bell(behind / 0.019);
-  float segment = smoothstep(-0.012, 0.025, along) * (1.0 - smoothstep(0.97, 1.0, along));
-  float core = bell(across / (1.22 * width)) * (0.65 * tail + 0.85 * tip);
-  float edge = bell(across / (4.4 * width)) * (0.56 * tail + 0.42 * tip);
-  float halo = bell(across / (20.0 * width)) * (0.21 * tail + 0.18 * tip);
-  return segment * intensity * (
-    core * vec3(1.0, 0.74, 0.42) + edge * vec3(1.0, 0.27, 0.025) + halo * vec3(1.0, 0.13, 0.005)
-  );
-}
-
 void main() {
   vec2 pixel = vec2(gl_FragCoord.x, uFrameSize.y - gl_FragCoord.y);
   float cover = max(uFrameSize.x / uPlateSize.x, uFrameSize.y / uPlateSize.y);
@@ -80,25 +67,45 @@ void main() {
   point = irisCenter + (point - irisCenter) / zoom + vec2(-8.0, -4.0) * dolly;
 
   float opening = smoothstep(0.44, 2.24, uTime) * remaining;
-  vec2 uv = irisSample(point, opening) / uPlateSize;
-  vec3 color = texture2D(uPlate, uv).rgb;
+  vec2 samplePoint = irisSample(point, opening);
+  vec3 color = texture2D(uPlate, samplePoint / uPlateSize).rgb;
 
-  if (uTime > 2.28 && uTime < 3.73) {
-    float approach = (uTime - 2.30) / 0.84;
-    color += pulse(point, vec2(135.0, 874.0), beamEntry, approach, 1.0, 0.98);
-    float refraction = (uTime - 3.14) / 0.34;
-    float glass = 1.0 - smoothstep(0.71, 0.83, length((point - irisCenter) / irisRadii));
-    color += glass * pulse(point, beamEntry, focalPoint, refraction, 0.72, 0.67);
+  if (opening > 0.38) {
+    vec2 portraitUV = (point - uPortraitBox.xy) / uPortraitBox.zw;
+    float irisRadius = length((samplePoint - irisCenter) / irisRadii);
+    float glass = 1.0 - smoothstep(0.38, 0.427, irisRadius);
+    float reach = smoothstep(1.54, 2.86, uTime) * remaining;
+
+    // Keep the head still and extend the arm around its shoulder anchor.
+    vec2 anchor = vec2(0.74, 0.96);
+    vec2 armScale = mix(vec2(0.88, 0.48), vec2(1.08, 1.11), reach);
+    vec2 armUV = anchor + (portraitUV - anchor) / armScale;
+    armUV.x -= mix(-0.08, 0.10, reach);
+    vec2 subjectUV = mix(portraitUV, armUV, smoothstep(0.53, 0.72, portraitUV.x));
+
+    // The hand crosses in front of the metal while the torso stays inside the iris.
+    float inFront = smoothstep(0.70, 0.98, reach) * smoothstep(0.68, 0.77, portraitUV.x)
+      * (1.0 - smoothstep(0.68, 0.89, portraitUV.y));
+    if (all(greaterThanEqual(subjectUV, vec2(0.0))) && all(lessThanEqual(subjectUV, vec2(1.0)))) {
+      vec4 subject = texture2D(uPortrait, subjectUV);
+      float reveal = smoothstep(0.38, 0.92, opening);
+      float chestFade = 1.0 - smoothstep(0.74, 1.0, portraitUV.y);
+      vec3 studio = subject.rgb * vec3(0.89, 0.80, 0.81);
+      studio *= 1.0 - 0.34 * smoothstep(0.65, 1.0, portraitUV.y);
+      color = mix(color, studio, subject.a * max(glass, inFront) * reveal * chestFade);
+    }
   }
 
-  if (uTime > 3.14) {
-    float capture = smoothstep(3.14, 3.43, uTime) * (1.0 - 0.83 * smoothstep(3.44, 4.40, uTime)) * remaining;
-    vec2 flare = rotate(point - focalPoint, -0.62);
-    float glow = bell(length(flare / vec2(89.0, 64.0)));
-    float streak = bell(flare.x / 34.0) * bell(flare.y / 1.15);
-    float highlight = bell(length(flare / vec2(6.7, 3.3)));
-    color += capture * (glow * vec3(0.17, 0.038, 0.004) + streak * vec3(0.39, 0.12, 0.013)
-      + highlight * vec3(0.73, 0.36, 0.086));
+  if (uTime > launchTime - 0.14 && uTime < 4.0) {
+    float capture = smoothstep(launchTime - 0.14, launchTime + 0.04, uTime)
+      * (1.0 - 0.48 * smoothstep(launchTime + 0.08, 3.62, uTime))
+      * (1.0 - smoothstep(3.76, 4.0, uTime));
+    vec2 flare = rotate(point - fingertip, -0.36);
+    float glow = bell(length(flare / vec2(69.0, 52.0)));
+    float streak = bell(flare.x / 38.0) * bell(flare.y / 1.24);
+    float highlight = bell(length(flare / vec2(7.5, 6.0)));
+    color += capture * (glow * vec3(0.26, 0.014, 0.034) + streak * vec3(0.48, 0.05, 0.12)
+      + highlight * vec3(0.78, 0.32, 0.42));
   }
 
   gl_FragColor = vec4(color, 1.0);
@@ -115,7 +122,17 @@ function compile(gl, type, source) {
   return shader;
 }
 
-function createRenderer(canvas, plate) {
+function uploadTexture(gl, image, unit) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+}
+
+function createRenderer(canvas, plate, person) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
   if (!gl) return null;
 
@@ -139,15 +156,13 @@ function createRenderer(canvas, plate) {
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, plate);
+  uploadTexture(gl, plate, 0);
+  uploadTexture(gl, person, 1);
   gl.uniform1i(gl.getUniformLocation(program, 'uPlate'), 0);
+  gl.uniform1i(gl.getUniformLocation(program, 'uPortrait'), 1);
   gl.uniform2f(gl.getUniformLocation(program, 'uPlateSize'), plate.naturalWidth, plate.naturalHeight);
+  const portraitHeight = portrait.width * person.naturalHeight / person.naturalWidth;
+  gl.uniform4f(gl.getUniformLocation(program, 'uPortraitBox'), portrait.x, portrait.y, portrait.width, portraitHeight);
   const frameSize = gl.getUniformLocation(program, 'uFrameSize');
   const time = gl.getUniformLocation(program, 'uTime');
   const returnProgress = gl.getUniformLocation(program, 'uReturn');
@@ -161,14 +176,115 @@ function createRenderer(canvas, plate) {
   };
 }
 
+function ease(start, end, value) {
+  const progress = Math.max(0, Math.min(1, (value - start) / (end - start)));
+  return progress * progress * (3 - 2 * progress);
+}
+
+function drawPulse(context, start, target, progress) {
+  const tail = Math.max(0, progress - 1.03);
+  const head = Math.min(1, progress);
+  if (head - tail <= 0.001) return;
+  const dx = target.x - start.x;
+  const dy = target.y - start.y;
+  const x = start.x + dx * tail;
+  const y = start.y + dy * tail;
+  const endX = start.x + dx * head;
+  const endY = start.y + dy * head;
+  const gradient = context.createLinearGradient(x, y, endX, endY);
+  gradient.addColorStop(0, progress <= 1 ? 'rgba(255, 52, 80, 0.8)' : 'rgba(255, 31, 65, 0)');
+  gradient.addColorStop(0.35, '#ff2444');
+  gradient.addColorStop(0.88, '#ff314d');
+  gradient.addColorStop(1, '#ffe4ed');
+
+  context.beginPath();
+  context.moveTo(x, y);
+  context.lineTo(endX, endY);
+  context.strokeStyle = gradient;
+  context.lineCap = 'round';
+  context.shadowColor = '#ff173b';
+  context.shadowBlur = 12;
+  context.globalAlpha = 0.32;
+  context.lineWidth = 6;
+  context.stroke();
+  context.shadowBlur = 0;
+  context.globalAlpha = 1;
+  context.lineWidth = 2;
+  context.stroke();
+}
+
+function createLaser(stage, plate) {
+  const hero = stage.closest('.hero-grid');
+  const overlay = hero.querySelector('.hero-laser');
+  const button = hero.querySelector('.hero-cta');
+  const context = overlay.getContext('2d');
+  let geometry;
+  let active = false;
+
+  function resize(scale) {
+    const heroRect = hero.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    overlay.width = Math.max(1, Math.round(heroRect.width * scale));
+    overlay.height = Math.max(1, Math.round(heroRect.height * scale));
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+
+    geometry = {
+      center: {
+        x: stageRect.left - heroRect.left + stageRect.width / 2,
+        y: stageRect.top - heroRect.top + stageRect.height / 2,
+      },
+      target: {
+        x: buttonRect.right - heroRect.left - 1,
+        y: buttonRect.top - heroRect.top + buttonRect.height / 2,
+      },
+      cover: Math.max(stageRect.width / plate.naturalWidth, stageRect.height / plate.naturalHeight),
+      width: heroRect.width,
+      height: heroRect.height,
+    };
+  }
+
+  function clear() {
+    context.clearRect(0, 0, geometry.width, geometry.height);
+    button.style.removeProperty('--laser-hit');
+    active = false;
+  }
+
+  function paint(playhead) {
+    if (playhead <= launchTime || playhead >= 4.56) {
+      if (active) clear();
+      return;
+    }
+
+    context.clearRect(0, 0, geometry.width, geometry.height);
+    // Project the same fingertip location and camera movement as the WebGL canvas.
+    const zoom = 1.105 + 0.023 * ease(2.94, 4.1, playhead);
+    const source = {
+      x: geometry.center.x + (irisCenter.x + (fingertip.x - irisCenter.x + 8) * zoom - plate.naturalWidth / 2) * geometry.cover,
+      y: geometry.center.y + (irisCenter.y + (fingertip.y - irisCenter.y + 4) * zoom - plate.naturalHeight / 2) * geometry.cover,
+    };
+    const progress = (playhead - launchTime) / (buttonImpact - launchTime);
+    drawPulse(context, source, geometry.target, progress);
+    const glow = ease(buttonImpact - 0.018, buttonImpact + 0.08, playhead)
+      * (1 - ease(buttonImpact + 0.12, 4.56, playhead));
+    if (glow > 0) button.style.setProperty('--laser-hit', glow.toFixed(3));
+    active = true;
+  }
+
+  return { overlay, resize, paint, clear };
+}
+
 export async function playOptics(stage, motion, control) {
   const plate = stage.querySelector('img');
-  await plate.decode();
+  const person = new Image();
+  person.src = stage.dataset.portraitSrc;
+  await Promise.all([plate.decode(), person.decode()]);
   if (!motion.matches) return;
 
   const canvas = stage.querySelector('canvas');
-  const render = createRenderer(canvas, plate);
+  const render = createRenderer(canvas, plate, person);
   if (!render) return;
+  const laser = createLaser(stage, plate);
 
   let elapsed = 0;
   let lastFrame;
@@ -181,6 +297,7 @@ export async function playOptics(stage, motion, control) {
     const playhead = elapsed >= duration && elapsed <= returnStart ? duration : elapsed;
     if (force || playhead !== lastRendered) {
       render(playhead);
+      laser.paint(playhead);
       lastRendered = playhead;
     }
   }
@@ -193,6 +310,7 @@ export async function playOptics(stage, motion, control) {
       canvas.width = width;
       canvas.height = height;
     }
+    laser.resize(scale);
     paint(true);
   }
 
@@ -231,6 +349,8 @@ export async function playOptics(stage, motion, control) {
     motion.removeEventListener('change', restorePicture);
     document.removeEventListener('visibilitychange', updatePlayback);
     canvas.hidden = true;
+    laser.clear();
+    laser.overlay.hidden = true;
     if (control) {
       control.removeEventListener('click', togglePlayback);
       control.hidden = true;
@@ -241,6 +361,7 @@ export async function playOptics(stage, motion, control) {
   document.addEventListener('visibilitychange', updatePlayback);
   canvas.addEventListener('webglcontextlost', restorePicture, { once: true });
   canvas.hidden = false;
+  laser.overlay.hidden = false;
   if (control) {
     control.addEventListener('click', togglePlayback);
     control.hidden = false;
