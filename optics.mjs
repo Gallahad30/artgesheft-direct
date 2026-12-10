@@ -3,8 +3,8 @@ const hold = 2;
 const returnStart = duration + hold;
 const cycle = returnStart + 0.95;
 const irisCenter = { x: 849, y: 515 };
-const fingertip = { x: 1087, y: 342 };
-const portrait = { x: 630, y: 245, width: 580 };
+const fingertip = { x: 1018, y: 384 };
+const portrait = { x: 633, y: 253, width: 560 };
 const launchTime = 3.04;
 const buttonImpact = 3.76;
 
@@ -70,29 +70,18 @@ void main() {
   vec2 samplePoint = irisSample(point, opening);
   vec3 color = texture2D(uPlate, samplePoint / uPlateSize).rgb;
 
-  if (opening > 0.38) {
+  if (opening > 0.18) {
     vec2 portraitUV = (point - uPortraitBox.xy) / uPortraitBox.zw;
     float irisRadius = length((samplePoint - irisCenter) / irisRadii);
-    float glass = 1.0 - smoothstep(0.38, 0.427, irisRadius);
-    float reach = smoothstep(1.54, 2.86, uTime) * remaining;
-
-    // Keep the head still and extend the arm around its shoulder anchor.
-    vec2 anchor = vec2(0.74, 0.96);
-    vec2 armScale = mix(vec2(0.88, 0.48), vec2(1.08, 1.11), reach);
-    vec2 armUV = anchor + (portraitUV - anchor) / armScale;
-    armUV.x -= mix(-0.08, 0.10, reach);
-    vec2 subjectUV = mix(portraitUV, armUV, smoothstep(0.53, 0.72, portraitUV.x));
-
-    // The hand crosses in front of the metal while the torso stays inside the iris.
-    float inFront = smoothstep(0.70, 0.98, reach) * smoothstep(0.68, 0.77, portraitUV.x)
-      * (1.0 - smoothstep(0.68, 0.89, portraitUV.y));
-    if (all(greaterThanEqual(subjectUV, vec2(0.0))) && all(lessThanEqual(subjectUV, vec2(1.0)))) {
-      vec4 subject = texture2D(uPortrait, subjectUV);
-      float reveal = smoothstep(0.38, 0.92, opening);
-      float chestFade = 1.0 - smoothstep(0.74, 1.0, portraitUV.y);
-      vec3 studio = subject.rgb * vec3(0.89, 0.80, 0.81);
-      studio *= 1.0 - 0.34 * smoothstep(0.65, 1.0, portraitUV.y);
-      color = mix(color, studio, subject.a * max(glass, inFront) * reveal * chestFade);
+    // The opening cuts the whole portrait as a single layer behind the blades.
+    float aperture = 1.0 - smoothstep(0.407, 0.423, irisRadius);
+    if (aperture > 0.0 && all(greaterThanEqual(portraitUV, vec2(0.0))) && all(lessThanEqual(portraitUV, vec2(1.0)))) {
+      vec4 subject = texture2D(uPortrait, portraitUV);
+      float reveal = smoothstep(0.18, 0.52, opening);
+      float chestFade = 1.0 - smoothstep(0.76, 1.0, portraitUV.y);
+      vec3 studio = subject.rgb * vec3(0.87, 0.80, 0.81);
+      studio *= 1.0 - 0.30 * smoothstep(0.65, 1.0, portraitUV.y);
+      color = mix(color, studio, subject.a * aperture * reveal * chestFade * 0.91);
     }
   }
 

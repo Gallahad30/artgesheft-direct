@@ -17,7 +17,7 @@
     const motion = matchMedia(heroArt.querySelector('[data-motion]').media);
     if (motion.matches && !navigator.connection?.saveData) {
       const control = document.querySelector('.footer-motion-toggle');
-      import('./optics.mjs?v=crimson').then(({ playOptics }) => playOptics(heroArt, motion, control)).catch(() => {
+      import('./optics.mjs?v=portrait-behind-iris').then(({ playOptics }) => playOptics(heroArt, motion, control)).catch(() => {
         // The picture is already visible if the animation cannot load.
       });
     }
@@ -43,7 +43,7 @@
           <div class="hero-art" data-portrait-src="./optics-portrait.png">
             <picture>
               <source data-motion media="(min-width: 50rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" srcset="./optics-crimson.jpg">
-              <img src="./optics-crimson-mobile.jpg" alt="" width="768" height="576" fetchpriority="high">
+              <img src="./optics-crimson-portrait.jpg" alt="" width="768" height="576" fetchpriority="high">
             </picture>
             <canvas hidden></canvas>
           </div>
