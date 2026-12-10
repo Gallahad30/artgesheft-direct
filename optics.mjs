@@ -72,16 +72,18 @@ void main() {
 
   if (opening > 0.18) {
     vec2 portraitUV = (point - uPortraitBox.xy) / uPortraitBox.zw;
+    // Let the lower shirt reach the blades while keeping the face and hand in place.
+    vec2 shirtUV = portraitUV;
+    shirtUV.y -= 0.43 * max(portraitUV.y - 0.65, 0.0) * smoothstep(0.65, 0.80, portraitUV.y);
     float irisRadius = length((samplePoint - irisCenter) / irisRadii);
     // The opening cuts the whole portrait as a single layer behind the blades.
     float aperture = 1.0 - smoothstep(0.407, 0.423, irisRadius);
-    if (aperture > 0.0 && all(greaterThanEqual(portraitUV, vec2(0.0))) && all(lessThanEqual(portraitUV, vec2(1.0)))) {
-      vec4 subject = texture2D(uPortrait, portraitUV);
+    if (aperture > 0.0 && all(greaterThanEqual(shirtUV, vec2(0.0))) && all(lessThanEqual(shirtUV, vec2(1.0)))) {
+      vec4 subject = texture2D(uPortrait, shirtUV);
       float reveal = smoothstep(0.18, 0.52, opening);
-      float chestFade = 1.0 - smoothstep(0.76, 1.0, portraitUV.y);
       vec3 studio = subject.rgb * vec3(0.87, 0.80, 0.81);
-      studio *= 1.0 - 0.30 * smoothstep(0.65, 1.0, portraitUV.y);
-      color = mix(color, studio, subject.a * aperture * reveal * chestFade * 0.91);
+      studio *= 1.0 - 0.23 * smoothstep(0.67, 1.20, portraitUV.y);
+      color = mix(color, studio, subject.a * aperture * reveal * 0.91);
     }
   }
 

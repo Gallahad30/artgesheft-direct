@@ -17,7 +17,7 @@
     const motion = matchMedia(heroArt.querySelector('[data-motion]').media);
     if (motion.matches && !navigator.connection?.saveData) {
       const control = document.querySelector('.footer-motion-toggle');
-      import('./optics.mjs?v=portrait-behind-iris').then(({ playOptics }) => playOptics(heroArt, motion, control)).catch(() => {
+      import('./optics.mjs?v=full-portrait').then(({ playOptics }) => playOptics(heroArt, motion, control)).catch(() => {
         // The picture is already visible if the animation cannot load.
       });
     }
