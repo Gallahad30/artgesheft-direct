@@ -1,4 +1,7 @@
 const duration = 4.65;
+const hold = 2;
+const returnStart = duration + hold;
+const cycle = returnStart + 0.95;
 
 const vertexSource = `
 attribute vec2 aCorner;
@@ -14,6 +17,7 @@ uniform sampler2D uPlate;
 uniform vec2 uPlateSize;
 uniform vec2 uFrameSize;
 uniform float uTime;
+uniform float uReturn;
 
 const vec2 irisCenter = vec2(849.0, 515.0);
 const vec2 irisRadii = vec2(331.0, 342.0);
@@ -70,11 +74,12 @@ void main() {
   vec2 pixel = vec2(gl_FragCoord.x, uFrameSize.y - gl_FragCoord.y);
   float cover = max(uFrameSize.x / uPlateSize.x, uFrameSize.y / uPlateSize.y);
   vec2 point = (pixel - 0.5 * uFrameSize) / cover + 0.5 * uPlateSize;
-  float dolly = smoothstep(0.16, 2.55, uTime);
-  float zoom = 1.0 + 0.105 * dolly + 0.023 * smoothstep(2.94, 4.1, uTime);
+  float remaining = 1.0 - smoothstep(0.0, 1.0, uReturn);
+  float dolly = smoothstep(0.16, 2.55, uTime) * remaining;
+  float zoom = 1.0 + 0.105 * dolly + 0.023 * smoothstep(2.94, 4.1, uTime) * remaining;
   point = irisCenter + (point - irisCenter) / zoom + vec2(-8.0, -4.0) * dolly;
 
-  float opening = smoothstep(0.44, 2.24, uTime);
+  float opening = smoothstep(0.44, 2.24, uTime) * remaining;
   vec2 uv = irisSample(point, opening) / uPlateSize;
   vec3 color = texture2D(uPlate, uv).rgb;
 
@@ -87,7 +92,7 @@ void main() {
   }
 
   if (uTime > 3.14) {
-    float capture = smoothstep(3.14, 3.43, uTime) * (1.0 - 0.83 * smoothstep(3.44, 4.40, uTime));
+    float capture = smoothstep(3.14, 3.43, uTime) * (1.0 - 0.83 * smoothstep(3.44, 4.40, uTime)) * remaining;
     vec2 flare = rotate(point - focalPoint, -0.62);
     float glow = bell(length(flare / vec2(89.0, 64.0)));
     float streak = bell(flare.x / 34.0) * bell(flare.y / 1.15);
@@ -145,16 +150,18 @@ function createRenderer(canvas, plate) {
   gl.uniform2f(gl.getUniformLocation(program, 'uPlateSize'), plate.naturalWidth, plate.naturalHeight);
   const frameSize = gl.getUniformLocation(program, 'uFrameSize');
   const time = gl.getUniformLocation(program, 'uTime');
+  const returnProgress = gl.getUniformLocation(program, 'uReturn');
 
-  return (elapsed) => {
+  return (playhead) => {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(frameSize, canvas.width, canvas.height);
-    gl.uniform1f(time, elapsed);
+    gl.uniform1f(time, Math.min(playhead, duration));
+    gl.uniform1f(returnProgress, Math.max(0, (playhead - returnStart) / (cycle - returnStart)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
 
-export async function playOptics(stage, motion) {
+export async function playOptics(stage, motion, control) {
   const plate = stage.querySelector('img');
   await plate.decode();
   if (!motion.matches) return;
@@ -165,7 +172,18 @@ export async function playOptics(stage, motion) {
 
   let elapsed = 0;
   let lastFrame;
+  let lastRendered;
   let frame = 0;
+  let inView = false;
+  let paused = false;
+
+  function paint(force = false) {
+    const playhead = elapsed >= duration && elapsed <= returnStart ? duration : elapsed;
+    if (force || playhead !== lastRendered) {
+      render(playhead);
+      lastRendered = playhead;
+    }
+  }
 
   function resize() {
     const scale = Math.min(window.devicePixelRatio || 1, 1.6);
@@ -175,24 +193,38 @@ export async function playOptics(stage, motion) {
       canvas.width = width;
       canvas.height = height;
     }
-    render(elapsed);
+    paint(true);
   }
 
   function animate(now) {
-    if (lastFrame !== undefined) elapsed = Math.min(duration, elapsed + (now - lastFrame) / 1000);
+    if (lastFrame !== undefined) elapsed = (elapsed + (now - lastFrame) / 1000) % cycle;
     lastFrame = now;
-    render(elapsed);
-    frame = elapsed < duration ? requestAnimationFrame(animate) : 0;
+    paint();
+    frame = requestAnimationFrame(animate);
   }
 
-  const visibility = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && elapsed < duration && !frame) {
-      frame = requestAnimationFrame(animate);
-    } else if (!entry.isIntersecting) {
+  function updatePlayback() {
+    if (inView && !paused && !document.hidden) {
+      if (!frame) frame = requestAnimationFrame(animate);
+    } else {
       cancelAnimationFrame(frame);
       frame = 0;
       lastFrame = undefined;
     }
+  }
+
+  function togglePlayback() {
+    paused = !paused;
+    const label = paused ? 'Продолжить анимацию' : 'Приостановить анимацию';
+    control.dataset.paused = String(paused);
+    control.setAttribute('aria-label', label);
+    control.title = label;
+    updatePlayback();
+  }
+
+  const visibility = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    updatePlayback();
   });
   const dimensions = new ResizeObserver(resize);
   function restorePicture() {
@@ -200,12 +232,22 @@ export async function playOptics(stage, motion) {
     visibility.disconnect();
     dimensions.disconnect();
     motion.removeEventListener('change', restorePicture);
+    document.removeEventListener('visibilitychange', updatePlayback);
     canvas.hidden = true;
+    if (control) {
+      control.removeEventListener('click', togglePlayback);
+      control.hidden = true;
+    }
   }
 
   motion.addEventListener('change', restorePicture);
+  document.addEventListener('visibilitychange', updatePlayback);
   canvas.addEventListener('webglcontextlost', restorePicture, { once: true });
   canvas.hidden = false;
+  if (control) {
+    control.addEventListener('click', togglePlayback);
+    control.hidden = false;
+  }
   resize();
   dimensions.observe(stage);
   visibility.observe(stage);
