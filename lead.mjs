@@ -1,12 +1,15 @@
 const contactUrl = 'https://t.me/Guru_Avito';
 
-export function composeLead({ stage, goal, business = '', site = '' }) {
+export function composeLead({ loss, source, stage, goal, business = '', site = '' }) {
   const lines = [
-    'Никита, здравствуйте! Хочу записаться на бесплатную диагностику Яндекс Директа.',
+    'Никита, здравствуйте! Хочу записаться на бесплатную диагностику бизнеса.',
     '',
-    `Реклама: ${stage}`,
-    `Задача: ${goal}`,
   ];
+  if (loss && source) {
+    lines.push(`Где теряются клиенты: ${loss}`, `Откуда приходят клиенты: ${source}`);
+  } else if (stage && goal) {
+    lines.push(`Реклама: ${stage}`, `Задача: ${goal}`);
+  }
   if (business.trim()) lines.push(`Бизнес: ${business.trim()}`);
   if (site.trim()) lines.push(`Сайт: ${site.trim()}`);
   return lines.join('\n');

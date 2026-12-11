@@ -1,4 +1,4 @@
-import { composeLead, telegramDraft } from './lead.mjs?v=draft-spaces';
+import { composeLead, telegramDraft } from './lead.mjs?v=customer-journey';
 import { reportGoal } from './metrika.mjs';
 
 const form = document.getElementById('diagnostic-form');
@@ -51,8 +51,8 @@ function showStep(index, moveFocus = true) {
   }
 }
 
-function showDraft(moveFocus = true) {
-  const message = composeLead(Object.fromEntries(answers));
+function showDraft(moveFocus = true, details = Object.fromEntries(answers)) {
+  const message = composeLead(details);
   draft.value = message;
   draftFallback.open = false;
   copyStatus.textContent = '';
@@ -68,6 +68,11 @@ function showDraft(moveFocus = true) {
     quizReported = true;
   }
   saveProgress();
+}
+
+function firstUnansweredStep() {
+  return steps.findIndex(step =>
+    [...step.querySelectorAll('input[required]')].some(input => !answers.has(input.name)));
 }
 
 function restoreProgress() {
@@ -94,11 +99,19 @@ function restoreProgress() {
     answers.set(input.name, input.value);
   }
 
-  const firstUnanswered = steps.findIndex(step =>
-    [...step.querySelectorAll('input[required]')].some(input => !answers.has(input.name)));
+  const firstUnanswered = firstUnansweredStep();
   const savedStep = Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= lastStep ? saved.step : 0;
   const restoredStep = firstUnanswered === -1 ? savedStep : Math.min(savedStep, firstUnanswered);
   quizReported = saved.quizReported === true;
+
+  // Keep drafts already prepared with the previous questions available to send.
+  const { stage, goal } = saved.answers ?? {};
+  if (saved.completed === true && firstUnanswered !== -1 && typeof stage === 'string' && typeof goal === 'string') {
+    showStep(lastStep, false);
+    showDraft(false, { ...Object.fromEntries(answers), stage, goal });
+    return;
+  }
+
   showStep(restoredStep, false);
   if (saved.completed === true && restoredStep === lastStep) showDraft(false);
 }
@@ -130,7 +143,10 @@ form.addEventListener('submit', (event) => {
 });
 
 back.addEventListener('click', () => showStep(stepIndex - 1));
-document.getElementById('quiz-edit').addEventListener('click', () => showStep(lastStep));
+document.getElementById('quiz-edit').addEventListener('click', () => {
+  const unanswered = firstUnansweredStep();
+  showStep(unanswered === -1 ? lastStep : unanswered);
+});
 document.getElementById('quiz-copy').addEventListener('click', copyDraft);
 draft.addEventListener('focus', () => draft.select());
 restoreProgress();
